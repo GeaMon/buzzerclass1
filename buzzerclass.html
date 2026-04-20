@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f13">
+<title>BuzzerClass 🎯</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f13;
+  --surface:#1a1a24;
+  --surface2:#22222f;
+  --surface3:#2a2a3a;
+  --accent:#f5c842;
+  --accent2:#ff4f4f;
+  --text:#f0f0f0;
+  --muted:#888;
+  --green:#4cda64;
+  --timer-normal:#4cda64;
+  --timer-amber:#f5c842;
+  --timer-red:#ff4f4f;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+}
+html{height:100%}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  background-image:none;
+}
+h1,h2,h3,.big,.timer-big,.score-big,.section-title,.buzzer-label{
+  font-family:'Bebas Neue',sans-serif;
+  letter-spacing:1px;
+}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 10px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:26px;letter-spacing:2px;
+  color:var(--accent);
+  text-shadow:0 0 20px rgba(245,200,66,0.4);
+}
+.logo span{color:var(--text)}
+.header-sub{font-size:11px;color:var(--muted);margin-top:-2px}
+
+/* ── NAV ── */
+nav{
+  display:flex;gap:4px;padding:10px 12px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;position:sticky;top:0;z-index:100;
+  scrollbar-width:none;
+}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  flex-shrink:0;
+  padding:8px 13px;
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--muted);
+  border-radius:8px;cursor:pointer;
+  font-size:13px;font-family:'Inter',sans-serif;
+  transition:all .2s;white-space:nowrap;
+}
+nav button.active{
+  background:var(--accent);color:#000;
+  border-color:var(--accent);font-weight:600;
+}
+nav button:hover:not(.active){background:var(--surface2);color:var(--text)}
+
+/* ── TABS ── */
+.tab{display:none;padding:18px 16px 80px;max-width:600px;margin:0 auto}
+.tab.active{display:block}
+.section-title{font-size:22px;margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+
+/* ══════════════════════════════
+   BOCINA TAB
+══════════════════════════════ */
+.buzzer-zone{text-align:center;padding:16px 0}
+.team-input-wrap{margin-bottom:22px;text-align:left}
+.label-sm{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:1.2px}
+.styled-input{
+  width:100%;padding:13px 16px;
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:10px;color:var(--text);
+  font-size:16px;font-family:'Inter',sans-serif;
+  transition:border-color .2s;
+}
+.styled-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,200,66,0.12)}
+
+/* BUZZER BUTTON */
+.buzzer-btn{
+  width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%, #ff6b35 0%, #cc2200 60%, #8a1500 100%);
+  border:none;
+  outline:none;
+  box-shadow:
+    0 0 0 8px rgba(204,34,0,0.18),
+    0 0 0 16px rgba(204,34,0,0.08),
+    0 12px 40px rgba(204,34,0,0.45),
+    inset 0 -4px 12px rgba(0,0,0,0.3);
+  cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  margin:0 auto 28px;position:relative;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  -webkit-appearance:none;
+}
+.buzzer-btn:active,.buzzer-btn.pressed{
+  transform:scale(0.91) translateY(4px);
+  box-shadow:
+    0 0 0 4px rgba(204,34,0,0.15),
+    0 4px 12px rgba(204,34,0,0.3),
+    inset 0 4px 12px rgba(0,0,0,0.4);
+}
+.buzzer-btn::before{
+  content:'';position:absolute;
+  top:14px;left:28px;
+  width:60px;height:30px;
+  background:rgba(255,255,255,0.12);
+  border-radius:50%;transform:rotate(-30deg);
+  pointer-events:none;
+}
+.buzzer-label{font-size:46px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.buzzer-sub{font-family:'Inter',sans-serif;font-size:12px;color:rgba(255,255,255,0.65);letter-spacing:0}
+
+/* LOCKED state */
+.buzzer-btn.locked{
+  background:radial-gradient(circle at 38% 32%, #555 0%, #333 60%, #1a1a1a 100%);
+  box-shadow:0 0 0 8px rgba(100,100,100,0.1),0 8px 24px rgba(0,0,0,0.4);
+  cursor:not-allowed;
+}
+.lock-overlay{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);
+  z-index:200;
+  align-items:center;justify-content:center;
+  padding:20px;
+}
+.lock-overlay.show{display:flex}
+.lock-box{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:18px;
+  padding:32px 28px;
+  max-width:340px;width:100%;
+  text-align:center;
+}
+.lock-box h2{font-size:28px;margin-bottom:8px}
+.lock-box p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.lock-box input{
+  width:100%;padding:12px 16px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:10px;color:var(--text);
+  font-size:16px;font-family:'Inter',sans-serif;margin-bottom:12px;
+}
+.lock-box input:focus{outline:none;border-color:var(--accent)}
+.lock-box button{
+  width:100%;padding:13px;
+  background:var(--accent);color:#000;border:none;
+  border-radius:10px;font-weight:700;font-size:16px;
+  cursor:pointer;font-family:'Inter',sans-serif;
+}
+
+/* LOG */
+.log-area{text-align:left;margin-top:4px}
+.log-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.log-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+.clear-btn{
+  padding:5px 11px;background:transparent;
+  border:1px solid var(--border);color:var(--muted);
+  border-radius:6px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:12px;
+  transition:all .2s;
+}
+.clear-btn:hover{background:var(--surface2);color:var(--text)}
+.log-entry{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;margin-bottom:8px;
+  animation:slideIn .3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.log-entry.first{border-color:var(--accent);background:rgba(245,200,66,0.07)}
+.log-medal{font-size:20px;width:28px;text-align:center;flex-shrink:0}
+.log-info{flex:1;min-width:0}
+.log-team{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-time{font-size:11px;color:var(--muted);margin-top:2px}
+.log-empty{text-align:center;padding:24px;color:var(--muted);font-size:14px}
+
+/* LOCK TOGGLE */
+.lock-toggle{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:16px;cursor:pointer;
+}
+.lock-toggle-label{flex:1;font-size:14px;font-weight:500}
+.lock-toggle-sub{font-size:12px;color:var(--muted)}
+.toggle-switch{
+  width:44px;height:24px;background:var(--surface2);
+  border-radius:12px;position:relative;
+  border:1px solid var(--border2);flex-shrink:0;
+  transition:background .2s;
+}
+.toggle-switch.on{background:var(--accent)}
+.toggle-switch::after{
+  content:'';position:absolute;
+  top:3px;left:3px;width:16px;height:16px;
+  background:#fff;border-radius:50%;
+  transition:transform .2s;
+}
+.toggle-switch.on::after{transform:translateX(20px)}
+
+/* ══════════════════════════════
+   SONIDO TAB
+══════════════════════════════ */
+.sound-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.sound-card{
+  padding:14px 10px;
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:12px;cursor:pointer;text-align:center;
+  transition:all .2s;
+}
+.sound-card:hover{background:var(--surface2)}
+.sound-card.active{border-color:var(--accent);background:rgba(245,200,66,0.08)}
+.sound-card .s-icon{font-size:28px;margin-bottom:6px}
+.sound-card .s-name{font-size:12px;color:var(--muted)}
+.sound-card.active .s-name{color:var(--accent)}
+
+.record-zone{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:22px;text-align:center;
+}
+.record-zone h3{margin-bottom:6px;font-size:16px;font-weight:600}
+.record-zone p{font-size:13px;color:var(--muted);margin-bottom:16px}
+.rec-btn{
+  padding:13px 30px;
+  background:var(--accent2);border:none;border-radius:10px;
+  color:white;font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:1px;cursor:pointer;
+  transition:all .2s;display:inline-flex;align-items:center;gap:8px;
+}
+.rec-btn:hover{opacity:.85}
+.rec-btn.recording{
+  background:#ff2020;
+  animation:pulsate 1s infinite;
+}
+@keyframes pulsate{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,32,32,0.5)}
+  50%{box-shadow:0 0 0 12px rgba(255,32,32,0)}
+}
+.rec-status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
+.rec-actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.pill-btn{
+  padding:9px 18px;background:var(--surface2);
+  border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:'Inter',sans-serif;
+  cursor:pointer;font-size:13px;transition:all .2s;
+}
+.pill-btn:hover{background:var(--surface3)}
+.pill-btn.accent{background:rgba(245,200,66,0.12);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* Volume slider */
+.vol-row{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:18px;border-top:1px solid var(--border)}
+.vol-label{font-size:13px;color:var(--muted);white-space:nowrap}
+.vol-slider{flex:1;accent-color:var(--accent)}
+.vol-val{font-size:13px;font-weight:600;min-width:36px;text-align:right}
+
+/* ══════════════════════════════
+   TEMPORIZADOR TAB
+══════════════════════════════ */
+.timer-wrap{text-align:center;padding:20px 0 10px}
+.timer-big{
+  font-size:108px;line-height:1;
+  color:var(--timer-normal);
+  transition:color .4s;
+  text-shadow:0 0 40px currentColor;
+  user-select:none;
+}
+.timer-big.amber{color:var(--timer-amber)}
+.timer-big.red{
+  color:var(--timer-red);
+  animation:blink .5s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.timer-bar-wrap{
+  height:10px;background:var(--surface2);
+  border-radius:6px;overflow:hidden;
+  margin:14px 0 24px;
+}
+.timer-bar{
+  height:100%;background:var(--timer-normal);
+  border-radius:6px;
+  transition:width .9s linear, background .4s;
+}
+.timer-bar.amber{background:var(--timer-amber)}
+.timer-bar.red{background:var(--timer-red)}
+
+.preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.preset{
+  padding:11px;background:var(--surface);
+  border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;text-align:center;
+  font-size:15px;font-weight:600;
+  transition:all .2s;
+}
+.preset:hover,.preset.sel{
+  background:rgba(245,200,66,0.1);
+  border-color:var(--accent);color:var(--accent);
+}
+.custom-row{display:flex;gap:8px;margin-bottom:16px}
+.custom-row input{
+  flex:1;padding:11px 14px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:8px;color:var(--text);
+  font-size:15px;font-family:'Inter',sans-serif;
+}
+.custom-row input:focus{outline:none;border-color:var(--accent)}
+.custom-row button{
+  padding:11px 18px;background:var(--surface2);
+  border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);font-family:'Inter',sans-serif;
+  cursor:pointer;font-size:14px;font-weight:500;
+  transition:all .2s;white-space:nowrap;
+}
+.custom-row button:hover{border-color:var(--accent);color:var(--accent)}
+.timer-controls{display:flex;gap:10px}
+.timer-controls button{
+  flex:1;padding:15px;border-radius:10px;border:none;
+  cursor:pointer;font-family:'Bebas Neue',sans-serif;
+  font-size:22px;letter-spacing:1px;transition:all .2s;
+}
+.t-start{background:var(--green);color:#000}
+.t-start:hover{opacity:.85}
+.t-reset{
+  background:var(--surface2);color:var(--text);
+  border:1px solid var(--border2)!important;
+}
+.t-reset:hover{background:var(--surface3)}
+
+/* ══════════════════════════════
+   MARCADOR TAB
+══════════════════════════════ */
+.score-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.add-team-btn{
+  padding:9px 16px;background:var(--accent);color:#000;
+  border:none;border-radius:8px;cursor:pointer;
+  font-weight:700;font-size:13px;font-family:'Inter',sans-serif;
+  transition:opacity .2s;
+}
+.add-team-btn:hover{opacity:.85}
+.team-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:14px;padding:16px;margin-bottom:10px;
+  transition:border-color .3s, background .3s;
+  position:relative;overflow:hidden;
+}
+.team-card.leader{border-color:var(--accent);background:rgba(245,200,66,0.05)}
+.team-card.leader::after{
+  content:'LÍDER';
+  position:absolute;top:10px;right:14px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:11px;letter-spacing:2px;
+  color:var(--accent);opacity:.6;
+}
+.team-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.team-medal{font-size:22px;flex-shrink:0}
+.team-name-input{
+  flex:1;background:transparent;border:none;
+  color:var(--text);font-size:16px;font-weight:600;
+  font-family:'Inter',sans-serif;
+  min-width:0;
+  border-bottom:1px solid transparent;
+  padding-bottom:2px;
+  transition:border-color .2s;
+}
+.team-name-input:focus{outline:none;border-bottom-color:var(--accent)}
+.remove-team{
+  background:transparent;border:none;
+  color:var(--muted);cursor:pointer;
+  font-size:18px;padding:4px 6px;
+  border-radius:4px;transition:all .2s;
+  flex-shrink:0;
+}
+.remove-team:hover{background:rgba(255,79,79,0.12);color:var(--accent2)}
+.score-row{display:flex;align-items:center;gap:14px}
+.score-big{
+  font-size:64px;flex:1;text-align:center;line-height:1;
+  transition:transform .15s;
+}
+.score-big.bump{transform:scale(1.2)}
+.score-btn{
+  width:50px;height:50px;border-radius:50%;
+  border:2px solid var(--border2);
+  background:var(--surface2);color:var(--text);
+  font-size:26px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+  font-family:'Inter',sans-serif;
+}
+.score-btn:hover{background:var(--surface3);border-color:var(--accent)}
+.score-btn:active{transform:scale(0.9)}
+.reset-all{
+  width:100%;padding:12px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);border-radius:8px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;
+  margin-top:8px;transition:all .2s;
+}
+.reset-all:hover{background:var(--surface);color:var(--text)}
+
+/* ══════════════════════════════
+   QR TAB
+══════════════════════════════ */
+.qr-hero{text-align:center;padding:10px 0 24px}
+.qr-frame{
+  display:inline-block;
+  background:#fff;padding:18px;
+  border-radius:16px;
+  box-shadow:0 0 40px rgba(245,200,66,0.15);
+  margin-bottom:18px;
+}
+.qr-url-box{
+  word-break:break-all;font-size:12px;color:var(--muted);
+  padding:11px 14px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:8px;
+  font-family:monospace;text-align:left;margin-bottom:16px;
+  line-height:1.6;
+}
+.qr-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.qr-btns button{
+  padding:11px 20px;border-radius:8px;
+  border:1px solid var(--border2);
+  background:var(--surface2);color:var(--text);
+  cursor:pointer;font-family:'Inter',sans-serif;
+  font-size:14px;font-weight:500;transition:all .2s;
+}
+.qr-btns button:hover{background:var(--surface3);border-color:var(--accent)}
+.qr-btns .qr-primary{
+  background:var(--accent);color:#000;
+  border-color:var(--accent);font-weight:700;
+}
+.qr-btns .qr-primary:hover{opacity:.88}
+.qr-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:16px;margin-top:20px;
+}
+.qr-card h4{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.qr-steps{list-style:none;counter-reset:steps}
+.qr-steps li{
+  counter-increment:steps;
+  display:flex;align-items:flex-start;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+  font-size:13px;line-height:1.5;
+}
+.qr-steps li:last-child{border-bottom:none}
+.qr-steps li::before{
+  content:counter(steps);
+  min-width:22px;height:22px;
+  background:var(--surface2);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--accent);
+  flex-shrink:0;margin-top:1px;
+}
+
+/* ══════════════════════════════
+   PERSONALIZAR TAB
+══════════════════════════════ */
+.custom-section{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:18px;margin-bottom:14px;
+}
+.custom-section h3{
+  font-size:13px;color:var(--muted);
+  text-transform:uppercase;letter-spacing:1.2px;margin-bottom:14px;
+}
+.color-grid{display:flex;gap:10px;flex-wrap:wrap}
+.color-swatch{
+  width:44px;height:44px;border-radius:50%;
+  cursor:pointer;border:3px solid transparent;
+  transition:all .2s;position:relative;
+}
+.color-swatch.active{border-color:#fff;transform:scale(1.12)}
+.color-swatch:hover:not(.active){transform:scale(1.06)}
+.color-swatch.active::after{
+  content:'✓';position:absolute;
+  inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.5);
+}
+.upload-zone{
+  border:2px dashed var(--border2);border-radius:10px;
+  padding:24px;text-align:center;cursor:pointer;
+  transition:all .2s;
+}
+.upload-zone:hover{border-color:var(--accent);background:rgba(245,200,66,0.04)}
+.upload-icon{font-size:30px;margin-bottom:8px}
+.upload-zone p{font-size:13px;color:var(--muted)}
+.bg-preview-img{
+  width:100%;max-height:120px;object-fit:cover;
+  border-radius:8px;margin-top:10px;display:none;
+}
+.remove-btn{
+  display:none;width:100%;margin-top:8px;
+  padding:9px;background:transparent;
+  border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:13px;transition:all .2s;
+}
+.remove-btn:hover{background:rgba(255,79,79,0.1);color:var(--accent2);border-color:var(--accent2)}
+.custom-name-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.custom-name-row input{flex:1}
+
+/* ══════════════════════════════
+   MODALES
+══════════════════════════════ */
+.modal{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);
+  z-index:999;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);
+}
+.modal.show{display:flex}
+.modal-box{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;padding:32px 28px;
+  max-width:360px;width:100%;text-align:center;
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.modal-big-icon{font-size:72px;margin-bottom:12px;animation:bounce 0.6s .2s ease both}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.modal-box h2{font-size:36px;margin-bottom:6px;color:var(--accent)}
+.modal-box p{color:var(--muted);font-size:14px;margin-bottom:22px;line-height:1.5}
+.modal-btn{
+  width:100%;padding:13px;background:var(--accent);color:#000;
+  border:none;border-radius:10px;font-weight:700;font-size:16px;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:opacity .2s;
+}
+.modal-btn:hover{opacity:.88}
+.modal-btn-ghost{
+  width:100%;padding:11px;background:transparent;
+  color:var(--muted);border:1px solid var(--border);
+  border-radius:10px;font-family:'Inter',sans-serif;
+  font-size:14px;cursor:pointer;margin-top:8px;transition:all .2s;
+}
+.modal-btn-ghost:hover{background:var(--surface2);color:var(--text)}
+
+/* ══════════════════════════════
+   TOAST
+══════════════════════════════ */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surface);border:1px solid var(--border2);
+  color:var(--text);padding:11px 20px;border-radius:10px;
+  font-size:14px;font-weight:500;z-index:9999;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ══════════════════════════════
+   MISC
+══════════════════════════════ */
+.divider{height:1px;background:var(--border);margin:18px 0}
+.badge{
+  display:inline-block;padding:3px 9px;
+  border-radius:20px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.badge-accent{background:rgba(245,200,66,0.15);color:var(--accent)}
+.badge-green{background:rgba(76,218,100,0.15);color:var(--green)}
+
+/* Responsive tweaks */
+@media(max-width:380px){
+  .timer-big{font-size:88px}
+  .buzzer-btn{width:200px;height:200px}
+  .buzzer-label{font-size:38px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="logo">Buzzer<span>Class</span></div>
+    <div class="header-sub">Sistema de respuesta para el aula</div>
+  </div>
+  <div style="font-size:28px">🎯</div>
+</header>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <button class="active" onclick="showTab('bocina',this)">🎯 Bocina</button>
+  <button onclick="showTab('sonido',this)">🔊 Sonido</button>
+  <button onclick="showTab('tiempo',this)">⏱ Tiempo</button>
+  <button onclick="showTab('marcador',this)">🏆 Marcador</button>
+  <button onclick="showTab('qr',this)">📲 QR</button>
+  <button onclick="showTab('custom',this)">🎨 Personalizar</button>
+</nav>
+
+<!-- ══ TAB: BOCINA ══ -->
+<div id="tab-bocina" class="tab active">
+  
+  <!-- Lock toggle -->
+  <div class="lock-toggle" onclick="toggleLock()" id="lock-row">
+    <div>
+      <div class="lock-toggle-label">🔒 Bloquear después de primera respuesta</div>
+      <div class="lock-toggle-sub">Evita dobles presiones durante la ronda</div>
+    </div>
+    <div class="toggle-switch" id="lock-switch"></div>
+  </div>
+
+  <div class="buzzer-zone">
+    <div class="team-input-wrap">
+      <label class="label-sm">Nombre de tu equipo</label>
+      <input type="text" class="styled-input" id="team-name" placeholder="Ej: Los Tigres, Equipo Rojo..." value="Mi Equipo" maxlength="40">
+    </div>
+
+    <button class="buzzer-btn" id="main-buzzer" onclick="pressBuzzer()">
+      <div class="buzzer-label">¡BUZZ!</div>
+      <div class="buzzer-sub">Toca para responder</div>
+    </button>
+
+    <div class="log-area">
+      <div class="log-header">
+        <span class="log-title">Registro de respuestas</span>
+        <button class="clear-btn" onclick="clearLog()">Limpiar</button>
+      </div>
+      <div id="log-list">
+        <div class="log-empty">Aún no hay respuestas. ¡Presiona la bocina!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: SONIDO ══ -->
+<div id="tab-sonido" class="tab">
+  <p class="section-title">Sonido</p>
+  <p class="section-sub">Elige el sonido que suena al presionar la bocina</p>
+
+  <div class="sound-grid">
+    <div class="sound-card active" data-sound="bocina" onclick="selectSound(this,'bocina')">
+      <div class="s-icon">📯</div><div class="s-name">Bocina</div>
+    </div>
+    <div class="sound-card" data-sound="timbre" onclick="selectSound(this,'timbre')">
+      <div class="s-icon">🔔</div><div class="s-name">Timbre</div>
+    </div>
+    <div class="sound-card" data-sound="fanfarria" onclick="selectSound(this,'fanfarria')">
+      <div class="s-icon">🎺</div><div class="s-name">Fanfarria</div>
+    </div>
+    <div class="sound-card" data-sound="alarma" onclick="selectSound(this,'alarma')">
+      <div class="s-icon">🚨</div><div class="s-name">Alarma</div>
+    </div>
+    <div class="sound-card" data-sound="ding" onclick="selectSound(this,'ding')">
+      <div class="s-icon">✨</div><div class="s-name">Ding</div>
+    </div>
+    <div class="sound-card" data-sound="buzz" onclick="selectSound(this,'buzz')">
+      <div class="s-icon">⚡</div><div class="s-name">Buzz</div>
+    </div>
+  </div>
+
+  <!-- Volume -->
+  <div class="record-zone" style="margin-bottom:16px">
+    <div class="vol-row" style="margin-top:0;padding-top:0;border-top:none">
+      <span class="vol-label">🔈 Volumen</span>
+      <input type="range" class="vol-slider" id="vol-slider" min="0" max="1" step="0.05" value="0.7" oninput="updateVolume(this.value)">
+      <span class="vol-val" id="vol-val">70%</span>
+    </div>
+  </div>
+
+  <!-- Grabar -->
+  <div class="record-zone">
+    <h3>🎙 Grabar sonido personalizado</h3>
+    <p>Usa el micrófono de tu celular para crear tu propio sonido de bocina</p>
+    <button class="rec-btn" id="rec-btn" onclick="toggleRecord()">
+      <span id="rec-icon">⏺</span> <span id="rec-label">GRABAR</span>
+    </button>
+    <div class="rec-status" id="rec-status"></div>
+    <div class="rec-actions" id="rec-actions" style="display:none">
+      <button class="pill-btn" onclick="playRecorded()">▶ Escuchar</button>
+      <button class="pill-btn accent" onclick="useRecorded()">✓ Usar como bocina</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: TIEMPO ══ -->
+<div id="tab-tiempo" class="tab">
+  <p class="section-title">Temporizador</p>
+  <p class="section-sub">Controla el tiempo de respuesta con barra visual</p>
+
+  <div class="timer-wrap">
+    <div class="timer-big" id="timer-display">00:30</div>
+    <div class="timer-bar-wrap">
+      <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+    </div>
+  </div>
+
+  <div class="preset-grid">
+    <div class="preset" onclick="setTimer(10,this)">10 s</div>
+    <div class="preset" onclick="setTimer(15,this)">15 s</div>
+    <div class="preset sel" onclick="setTimer(30,this)">30 s</div>
+    <div class="preset" onclick="setTimer(45,this)">45 s</div>
+    <div class="preset" onclick="setTimer(60,this)">1 min</div>
+    <div class="preset" onclick="setTimer(120,this)">2 min</div>
+  </div>
+
+  <div class="custom-row">
+    <input type="number" class="styled-input" id="custom-secs" placeholder="Segundos personalizados (5–600)" min="5" max="600">
+    <button onclick="applyCustomTimer()">Aplicar</button>
+  </div>
+
+  <div class="timer-controls">
+    <button class="t-start" id="timer-start-btn" onclick="toggleTimer()">INICIAR</button>
+    <button class="t-reset" onclick="resetTimer()">RESET</button>
+  </div>
+</div>
+
+<!-- ══ TAB: MARCADOR ══ -->
+<div id="tab-marcador" class="tab">
+  <div class="score-header">
+    <div>
+      <p class="section-title">Marcador</p>
+      <p class="section-sub" style="margin-bottom:0">Puntaje en tiempo real</p>
+    </div>
+    <button class="add-team-btn" onclick="addTeam()">+ Equipo</button>
+  </div>
+  <div id="teams-container"></div>
+  <button class="reset-all" onclick="resetAllScores()">↺ Reiniciar todos los puntajes</button>
+</div>
+
+<!-- ══ TAB: QR ══ -->
+<div id="tab-qr" class="tab">
+  <p class="section-title">Código QR</p>
+  <p class="section-sub">Genera el QR que los equipos escanean con su celular para acceder a la bocina</p>
+
+  <div class="qr-hero">
+    <div class="qr-frame" id="qr-container"></div>
+    <div class="qr-url-box" id="qr-url-text">Cargando URL...</div>
+    <div class="qr-btns">
+      <button class="qr-primary" onclick="downloadQR()">⬇ Descargar QR</button>
+      <button onclick="copyLink()">🔗 Copiar enlace</button>
+    </div>
+  </div>
+
+  <div class="qr-card">
+    <h4>¿Cómo usarlo en clase?</h4>
+    <ul class="qr-steps">
+      <li>El maestro despliega o abre esta página en su dispositivo (modo Bocina y Marcador)</li>
+      <li>Proyecta o imprime el código QR para que todos los equipos lo vean</li>
+      <li>Cada equipo escanea el QR desde su celular y escribe el nombre de su equipo</li>
+      <li>Al hacer la pregunta, el primer equipo en presionar ¡BUZZ! se registra con 🥇</li>
+      <li>El maestro suma puntos en el Marcador al equipo ganador</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--muted);line-height:1.7">
+    💡 Para que el QR apunte a la URL correcta, sube este archivo a Netlify, GitHub Pages o cualquier hosting y el QR se actualizará automáticamente.
+  </div>
+</div>
+
+<!-- ══ TAB: PERSONALIZAR ══ -->
+<div id="tab-custom" class="tab">
+  <p class="section-title">Personalizar</p>
+  <p class="section-sub">Dale tu propio estilo a la experiencia</p>
+
+  <!-- App name -->
+  <div class="custom-section">
+    <h3>Nombre de la app</h3>
+    <div class="custom-name-row">
+      <input type="text" class="styled-input" id="app-name-input" placeholder="BuzzerClass" maxlength="30" value="BuzzerClass">
+      <button class="pill-btn" onclick="applyAppName()">Aplicar</button>
+    </div>
+  </div>
+
+  <!-- Buzzer color -->
+  <div class="custom-section">
+    <h3>Color de la bocina</h3>
+    <div class="color-grid" id="color-grid">
+      <div class="color-swatch active" style="background:linear-gradient(135deg,#ff6b35,#cc2200)" data-grad="radial-gradient(circle at 38% 32%,#ff6b35 0%,#cc2200 60%,#8a1500 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#5599ff,#1a4fcc)" data-grad="radial-gradient(circle at 38% 32%,#5599ff 0%,#1a4fcc 60%,#0a2a88 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#33dd77,#007733)" data-grad="radial-gradient(circle at 38% 32%,#44ee88 0%,#00aa44 60%,#005522 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#cc66ff,#7700cc)" data-grad="radial-gradient(circle at 38% 32%,#cc66ff 0%,#9900ee 60%,#550099 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#ffbb44,#cc6600)" data-grad="radial-gradient(circle at 38% 32%,#ffcc55 0%,#dd7700 60%,#994400 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#ff55aa,#bb0055)" data-grad="radial-gradient(circle at 38% 32%,#ff77cc 0%,#dd0066 60%,#880033 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#44ddff,#007799)" data-grad="radial-gradient(circle at 38% 32%,#55eeff 0%,#00aacc 60%,#005566 100%)" onclick="selectBuzzerColor(this)"></div>
+      <div class="color-swatch" style="background:linear-gradient(135deg,#888,#222)" data-grad="radial-gradient(circle at 38% 32%,#666 0%,#333 60%,#111 100%)" onclick="selectBuzzerColor(this)"></div>
+    </div>
+  </div>
+
+  <!-- Background image -->
+  <div class="custom-section">
+    <h3>Foto de fondo</h3>
+    <div class="upload-zone" onclick="document.getElementById('bg-input').click()">
+      <div class="upload-icon">🖼️</div>
+      <p>Toca para subir una foto de tu grupo</p>
+    </div>
+    <input type="file" id="bg-input" accept="image/*" style="display:none" onchange="setBgImage(event)">
+    <img id="bg-preview" class="bg-preview-img" alt="Fondo del grupo">
+    <button id="remove-bg-btn" class="remove-btn" onclick="removeBg()">✕ Quitar imagen de fondo</button>
+  </div>
+
+  <!-- Extra audio -->
+  <div class="custom-section">
+    <h3>Audio extra / música de intro</h3>
+    <div class="upload-zone" onclick="document.getElementById('audio-input').click()">
+      <div class="upload-icon">🎵</div>
+      <p>Subir archivo .mp3 o .wav</p>
+    </div>
+    <input type="file" id="audio-input" accept="audio/*" style="display:none" onchange="setExtraAudio(event)">
+    <div id="audio-status" style="font-size:13px;color:var(--muted);margin-top:10px"></div>
+    <button id="remove-audio-btn" class="remove-btn" onclick="removeAudio()">✕ Quitar audio</button>
+  </div>
+</div>
+
+<!-- ══ MODAL: GANADOR ══ -->
+<div class="modal" id="winner-modal">
+  <div class="modal-box">
+    <div class="modal-big-icon">🥇</div>
+    <h2 id="winner-name">¡LOS TIGRES!</h2>
+    <p id="winner-desc">Primer equipo en responder<br><strong id="winner-time">--:--:--</strong></p>
+    <button class="modal-btn" onclick="closeWinnerModal()">¡Listo!</button>
+    <button class="modal-btn-ghost" onclick="closeWinnerModal();addPointToWinner()">+ Sumar punto al ganador</button>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let currentSound = 'bocina';
+let buzzerLocked = false;
+let lockEnabled  = false;
+let buzzerLog    = [];
+let lastWinner   = null;
+let masterVolume = 0.7;
+
+let teams = [
+  { name: 'Equipo Rojo',  score: 0 },
+  { name: 'Equipo Azul',  score: 0 },
+  { name: 'Equipo Verde', score: 0 },
+];
+
+let timerSecs    = 30;
+let timerTotal   = 30;
+let timerRunning = false;
+let timerInterval= null;
+
+let mediaRecorder     = null;
+let recordedChunks    = [];
+let recordedBlob      = null;
+let recordedObjectUrl = null;
+let customAudioUrl    = null;
+let audioContext      = null;
+let bgImageUrl        = null;
+
+// ═══════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'qr') generateQR();
+}
+
+// ═══════════════════════════════════════
+//  AUDIO ENGINE
+// ═══════════════════════════════════════
+function getAC() {
+  if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioContext.state === 'suspended') audioContext.resume();
+  return audioContext;
+}
+
+function playTone(type) {
+  const ac = getAC();
+  const vol = masterVolume;
+  const t = ac.currentTime;
+
+  function osc(type2, freq, start, dur, gain) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = type2; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain * vol, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+
+  if (type === 'bocina') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(175, t + 0.5);
+    g.gain.setValueAtTime(0.55 * vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+    o.start(t); o.stop(t + 0.75);
+  } else if (type === 'timbre') {
+    osc('sine', 1047, t,      0.15, 0.45);
+    osc('sine', 1319, t+0.18, 0.15, 0.45);
+    osc('sine', 1047, t+0.36, 0.15, 0.45);
+  } else if (type === 'fanfarria') {
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((f, i) => osc('square', f, t + i * 0.13, 0.2, 0.3));
+    osc('square', 1047, t + 0.52, 0.35, 0.3);
+  } else if (type === 'alarma') {
+    for (let i = 0; i < 3; i++) {
+      osc('square', 880, t + i * 0.22,      0.1, 0.4);
+      osc('square', 440, t + i * 0.22 + 0.11, 0.1, 0.4);
+    }
+  } else if (type === 'ding') {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1400, t);
+    o.frequency.exponentialRampToValueAtTime(900, t + 0.5);
+    g.gain.setValueAtTime(0.55 * vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+    o.start(t); o.stop(t + 1.25);
+  } else if (type === 'buzz') {
+    osc('square', 80, t, 0.35, 0.7);
+    osc('square', 120, t + 0.05, 0.35, 0.5);
+  }
+}
+
+function playBuzzerSound() {
+  if (currentSound === 'custom' && recordedObjectUrl) {
+    const a = new Audio(recordedObjectUrl);
+    a.volume = masterVolume;
+    a.play().catch(() => {});
+  } else if (currentSound === 'custom-upload' && customAudioUrl) {
+    const a = new Audio(customAudioUrl);
+    a.volume = masterVolume;
+    a.play().catch(() => {});
+  } else {
+    playTone(currentSound);
+  }
+}
+
+function playTimerEnd() {
+  const ac = getAC();
+  const t = ac.currentTime;
+  const notes = [523, 659, 784];
+  notes.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = 'sine'; o.frequency.value = f;
+    const s = t + i * 0.18;
+    g.gain.setValueAtTime(0.5 * masterVolume, s);
+    g.gain.exponentialRampToValueAtTime(0.001, s + 0.3);
+    o.start(s); o.stop(s + 0.35);
+  });
+}
+
+function updateVolume(v) {
+  masterVolume = parseFloat(v);
+  document.getElementById('vol-val').textContent = Math.round(v * 100) + '%';
+}
+
+// ═══════════════════════════════════════
+//  BOCINA
+// ═══════════════════════════════════════
+function toggleLock() {
+  lockEnabled = !lockEnabled;
+  document.getElementById('lock-switch').classList.toggle('on', lockEnabled);
+}
+
+function pressBuzzer() {
+  const btn = document.getElementById('main-buzzer');
+  if (btn.classList.contains('locked')) return;
+
+  // Haptic (if supported)
+  if (navigator.vibrate) navigator.vibrate([80, 20, 40]);
+
+  btn.classList.add('pressed');
+  setTimeout(() => btn.classList.remove('pressed'), 200);
+  playBuzzerSound();
+
+  const name = (document.getElementById('team-name').value.trim()) || 'Equipo sin nombre';
+  const now  = new Date();
+  const timeStr = now.toLocaleTimeString('es-ES', { hour12: false });
+  const isFirst = buzzerLog.length === 0;
+
+  buzzerLog.unshift({ name, time: timeStr, first: isFirst });
+  lastWinner = isFirst ? { name, time: timeStr } : lastWinner;
+  renderLog();
+
+  if (isFirst) {
+    document.getElementById('winner-name').textContent = name.toUpperCase();
+    document.getElementById('winner-time').textContent  = timeStr;
+    document.getElementById('winner-modal').classList.add('show');
+  }
+
+  if (lockEnabled && isFirst) {
+    btn.classList.add('locked');
+    btn.querySelector('.buzzer-sub').textContent = '🔒 Ronda en pausa';
+    buzzerLocked = true;
+  }
+}
+
+function renderLog() {
+  const list = document.getElementById('log-list');
+  if (buzzerLog.length === 0) {
+    list.innerHTML = '<div class="log-empty">Aún no hay respuestas. ¡Presiona la bocina!</div>';
+    return;
+  }
+  list.innerHTML = buzzerLog.slice(0, 10).map((e, i) => `
+    <div class="log-entry${e.first ? ' first' : ''}">
+      <span class="log-medal">${e.first ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '▫️'}</span>
+      <div class="log-info">
+        <div class="log-team">${escHtml(e.name)}</div>
+        <div class="log-time">${e.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function clearLog() {
+  buzzerLog = [];
+  renderLog();
+  // Unlock
+  const btn = document.getElementById('main-buzzer');
+  btn.classList.remove('locked');
+  btn.querySelector('.buzzer-sub').textContent = 'Toca para responder';
+  buzzerLocked = false;
+}
+
+function closeWinnerModal() {
+  document.getElementById('winner-modal').classList.remove('show');
+}
+
+function addPointToWinner() {
+  if (!lastWinner) return;
+  const idx = teams.findIndex(t =>
+    t.name.toLowerCase().trim() === lastWinner.name.toLowerCase().trim()
+  );
+  if (idx >= 0) {
+    changeScore(idx, 1);
+    showToast('✓ Punto sumado a ' + teams[idx].name);
+    showTab('marcador', document.querySelectorAll('#main-nav button')[3]);
+  } else {
+    showToast('⚠ Equipo no encontrado en el marcador');
+  }
+}
+
+// ═══════════════════════════════════════
+//  SONIDO
+// ═══════════════════════════════════════
+function selectSound(el, sound) {
+  document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentSound = sound;
+  playTone(sound);
+}
+
+async function toggleRecord() {
+  const btn    = document.getElementById('rec-btn');
+  const icon   = document.getElementById('rec-icon');
+  const label  = document.getElementById('rec-label');
+  const status = document.getElementById('rec-status');
+
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        recordedBlob = new Blob(recordedChunks, { type: 'audio/webm' });
+        if (recordedObjectUrl) URL.revokeObjectURL(recordedObjectUrl);
+        recordedObjectUrl = URL.createObjectURL(recordedBlob);
+        document.getElementById('rec-actions').style.display = 'flex';
+        status.textContent = '✓ Grabación lista — ' + Math.round(recordedBlob.size / 1024) + ' KB';
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start();
+      icon.textContent = '⏹'; label.textContent = 'DETENER';
+      btn.classList.add('recording');
+      status.textContent = '🔴 Grabando...';
+      document.getElementById('rec-actions').style.display = 'none';
+    } catch (e) {
+      status.textContent = '⚠ Sin acceso al micrófono';
+    }
+  } else if (mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    icon.textContent = '⏺'; label.textContent = 'GRABAR';
+    btn.classList.remove('recording');
+  }
+}
+
+function playRecorded() {
+  if (recordedObjectUrl) { const a = new Audio(recordedObjectUrl); a.volume = masterVolume; a.play().catch(() => {}); }
+}
+function useRecorded() {
+  currentSound = 'custom';
+  document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('active'));
+  showToast('✓ Usando tu grabación como bocina');
+}
+
+// ═══════════════════════════════════════
+//  TEMPORIZADOR
+// ═══════════════════════════════════════
+function fmt(s) {
+  const m = Math.floor(s / 60), sec = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+function setTimer(s, el) {
+  timerSecs = s; timerTotal = s;
+  if (el) {
+    document.querySelectorAll('.preset').forEach(p => p.classList.remove('sel'));
+    el.classList.add('sel');
+  }
+  resetTimer();
+}
+
+function applyCustomTimer() {
+  const v = parseInt(document.getElementById('custom-secs').value);
+  if (v >= 5 && v <= 600) {
+    setTimer(v, null);
+    document.querySelectorAll('.preset').forEach(p => p.classList.remove('sel'));
+  } else {
+    showToast('⚠ Ingresa un valor entre 5 y 600 segundos');
+  }
+}
+
+function updateTimerDisplay() {
+  const el  = document.getElementById('timer-display');
+  const bar = document.getElementById('timer-bar');
+  el.textContent = fmt(timerSecs);
+  const pct = timerTotal > 0 ? (timerSecs / timerTotal) * 100 : 0;
+  bar.style.width = pct + '%';
+
+  el.className  = 'timer-big';
+  bar.className = 'timer-bar';
+  if (timerSecs <= 5) { el.classList.add('red');   bar.classList.add('red'); }
+  else if (timerSecs <= 10) { el.classList.add('amber'); bar.classList.add('amber'); }
+}
+
+function toggleTimer() {
+  const startBtn = document.getElementById('timer-start-btn');
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    startBtn.textContent = 'REANUDAR';
+  } else {
+    if (timerSecs <= 0) return;
+    timerRunning = true;
+    startBtn.textContent = 'PAUSAR';
+    timerInterval = setInterval(() => {
+      timerSecs--;
+      updateTimerDisplay();
+      if (timerSecs <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        startBtn.textContent = 'INICIAR';
+        playTimerEnd();
+      }
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSecs = timerTotal;
+  document.getElementById('timer-start-btn').textContent = 'INICIAR';
+  updateTimerDisplay();
+}
+
+updateTimerDisplay();
+
+// ═══════════════════════════════════════
+//  MARCADOR
+// ═══════════════════════════════════════
+function renderTeams() {
+  const c = document.getElementById('teams-container');
+  const maxScore = Math.max(...teams.map(t => t.score), 0);
+  c.innerHTML = teams.map((t, i) => {
+    const isLeader = t.score > 0 && t.score === maxScore;
+    return `
+      <div class="team-card${isLeader ? ' leader' : ''}">
+        <div class="team-card-header">
+          <span class="team-medal">${isLeader ? '🥇' : '▫️'}</span>
+          <input class="team-name-input" value="${escHtml(t.name)}"
+            oninput="teams[${i}].name=this.value;renderTeams()"
+            placeholder="Nombre del equipo">
+          <button class="remove-team" onclick="removeTeam(${i})" title="Eliminar">✕</button>
+        </div>
+        <div class="score-row">
+          <button class="score-btn" onclick="changeScore(${i},-1)">−</button>
+          <div class="score-big" id="score-${i}">${t.score}</div>
+          <button class="score-btn" onclick="changeScore(${i},1)">+</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function addTeam() {
+  teams.push({ name: 'Equipo ' + (teams.length + 1), score: 0 });
+  renderTeams();
+}
+function removeTeam(i) {
+  if (teams.length <= 1) { showToast('Necesitas al menos un equipo'); return; }
+  teams.splice(i, 1); renderTeams();
+}
+function changeScore(i, delta) {
+  teams[i].score = Math.max(0, teams[i].score + delta);
+  renderTeams();
+  const el = document.getElementById('score-' + i);
+  if (el) { el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 200); }
+}
+function resetAllScores() {
+  teams.forEach(t => t.score = 0); renderTeams();
+  showToast('↺ Puntajes reiniciados');
+}
+renderTeams();
+
+// ═══════════════════════════════════════
+//  QR
+// ═══════════════════════════════════════
+let qrGenerated = false;
+function generateQR() {
+  if (qrGenerated) return;
+  qrGenerated = true;
+  const container = document.getElementById('qr-container');
+  const urlEl     = document.getElementById('qr-url-text');
+  container.innerHTML = '';
+  const url = window.location.href.split('#')[0].split('?')[0];
+  urlEl.textContent = url;
+
+  try {
+    new QRCode(container, {
+      text: url, width: 200, height: 200,
+      colorDark: '#000000', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  } catch(e) {
+    container.innerHTML = '<div style="width:200px;height:200px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#666;text-align:center;padding:16px">Abre este archivo desde un servidor para ver el QR</div>';
+  }
+}
+
+function downloadQR() {
+  const canvas = document.querySelector('#qr-container canvas');
+  if (!canvas) { showToast('⚠ Despliega la app para descargar el QR'); return; }
+  const a = document.createElement('a');
+  a.download = 'buzzerclass-qr.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+  showToast('✓ QR descargado');
+}
+
+function copyLink() {
+  const url = document.getElementById('qr-url-text').textContent;
+  navigator.clipboard.writeText(url)
+    .then(() => showToast('✓ Enlace copiado'))
+    .catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('✓ Enlace copiado');
+    });
+}
+
+// ═══════════════════════════════════════
+//  PERSONALIZAR
+// ═══════════════════════════════════════
+function selectBuzzerColor(el) {
+  document.querySelectorAll('.color-swatch').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('main-buzzer').style.background = el.dataset.grad;
+}
+
+function applyAppName() {
+  const val = document.getElementById('app-name-input').value.trim();
+  if (!val) return;
+  document.querySelector('.logo').innerHTML = val.replace(/class/i, '<span>Class</span>') || val;
+  document.title = val + ' 🎯';
+  showToast('✓ Nombre actualizado');
+}
+
+function setBgImage(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (bgImageUrl) URL.revokeObjectURL(bgImageUrl);
+  bgImageUrl = URL.createObjectURL(file);
+  document.getElementById('bg-preview').src = bgImageUrl;
+  document.getElementById('bg-preview').style.display = 'block';
+  document.getElementById('remove-bg-btn').style.display = 'block';
+  document.body.style.cssText += `background-image:url('${bgImageUrl}');background-size:cover;background-position:center;background-attachment:fixed;`;
+  showToast('✓ Imagen de fondo aplicada');
+}
+function removeBg() {
+  if (bgImageUrl) { URL.revokeObjectURL(bgImageUrl); bgImageUrl = null; }
+  document.body.style.backgroundImage = 'none';
+  document.getElementById('bg-preview').style.display = 'none';
+  document.getElementById('remove-bg-btn').style.display = 'none';
+}
+
+function setExtraAudio(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+  customAudioUrl = URL.createObjectURL(file);
+  currentSound = 'custom-upload';
+  document.querySelectorAll('.sound-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('audio-status').textContent = '✓ Usando: ' + file.name;
+  document.getElementById('remove-audio-btn').style.display = 'block';
+  showToast('✓ Audio cargado: ' + file.name);
+}
+function removeAudio() {
+  if (customAudioUrl) { URL.revokeObjectURL(customAudioUrl); customAudioUrl = null; }
+  currentSound = 'bocina';
+  document.querySelector('.sound-card[data-sound="bocina"]').classList.add('active');
+  document.getElementById('audio-status').textContent = '';
+  document.getElementById('remove-audio-btn').style.display = 'none';
+  showToast('Audio eliminado');
+}
+
+// ═══════════════════════════════════════
+//  TOAST & UTILS
+// ═══════════════════════════════════════
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init QR on load if on that tab
+if (location.hash === '#qr') generateQR();
+</script>
+</body>
+</html>
